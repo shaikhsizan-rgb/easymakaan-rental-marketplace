@@ -1,14 +1,16 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js"
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error("Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY environment variables")
-}
+export const isSupabaseConfigured =
+  Boolean(supabaseUrl) && Boolean(supabaseAnonKey)
 
-export const supabase = createSupabaseClient(supabaseUrl, supabaseAnonKey)
+let _client: ReturnType<typeof createSupabaseClient> | null = null
 
 export function createClient() {
-  return supabase
+  if (_client) return _client
+  if (!supabaseUrl || !supabaseAnonKey) return null
+  _client = createSupabaseClient(supabaseUrl, supabaseAnonKey)
+  return _client
 }
