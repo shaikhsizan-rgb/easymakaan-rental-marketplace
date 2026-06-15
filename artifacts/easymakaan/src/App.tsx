@@ -17,6 +17,8 @@ import NewListingPage from "@/pages/dashboard/owner-new";
 import EditListingPage from "@/pages/dashboard/owner-edit";
 import OwnerInquiriesPage from "@/pages/dashboard/owner-inquiries";
 import RenterDashboardPage from "@/pages/dashboard/renter";
+import ContactPage from "@/pages/contact";
+import AdminContactPage from "@/pages/dashboard/admin-contact";
 
 const queryClient = new QueryClient();
 
@@ -76,6 +78,8 @@ function Router() {
         {(params) => <EditListingPage id={params.id} />}
       </Route>
       <Route path="/dashboard/renter" component={RenterDashboardPage} />
+      <Route path="/contact" component={ContactPage} />
+      <Route path="/dashboard/admin/contact" component={AdminContactPage} />
       <Route component={NotFound} />
     </Switch>
   );
