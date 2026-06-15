@@ -33,7 +33,7 @@ create policy "Admin can view all messages"
   for select
   to authenticated
   using (
-    auth.jwt() ->> 'email' = 'support@easymakaan.com'
+    auth.jwt() ->> 'email' = 'easymakaan@gmail.com'
     or (auth.jwt() -> 'user_metadata' ->> 'role') = 'admin'
   );
 
@@ -42,7 +42,7 @@ create policy "Admin can update messages"
   for update
   to authenticated
   using (
-    auth.jwt() ->> 'email' = 'support@easymakaan.com'
+    auth.jwt() ->> 'email' = 'easymakaan@gmail.com'
     or (auth.jwt() -> 'user_metadata' ->> 'role') = 'admin'
   );
 
@@ -51,6 +51,6 @@ create policy "Admin can delete messages"
   for delete
   to authenticated
   using (
-    auth.jwt() ->> 'email' = 'support@easymakaan.com'
+    auth.jwt() ->> 'email' = 'easymakaan@gmail.com'
     or (auth.jwt() -> 'user_metadata' ->> 'role') = 'admin'
   );

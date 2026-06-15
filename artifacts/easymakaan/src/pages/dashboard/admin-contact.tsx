@@ -40,7 +40,7 @@ type ContactMessage = {
   created_at: string
 }
 
-const ADMIN_EMAIL = "support@easymakaan.com"
+const ADMIN_EMAIL = "easymakaan@gmail.com"
 
 export default function AdminContactPage() {
   const [, navigate] = useLocation()

@@ -25,8 +25,8 @@ const CONTACT_INFO = [
   {
     icon: Mail,
     label: "Support Email",
-    value: "support@easymakaan.com",
-    href: "mailto:support@easymakaan.com",
+    value: "easymakaan@gmail.com",
+    href: "mailto:easymakaan@gmail.com",
     color: "bg-primary/10 text-primary",
   },
   {
@@ -71,7 +71,7 @@ const FAQS = [
   },
   {
     q: "How do I report a suspicious listing?",
-    a: "Email us at support@easymakaan.com with the listing link and details. We take fraud seriously and investigate all reports within 24 hours.",
+    a: "Email us at easymakaan@gmail.com with the listing link and details. We take fraud seriously and investigate all reports within 24 hours.",
   },
   {
     q: "How long does it take to get a response from support?",
@@ -347,9 +347,9 @@ export default function ContactPage() {
                     </Link>
                   </li>
                   <li>
-                    <a href="mailto:support@easymakaan.com" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
+                    <a href="mailto:easymakaan@gmail.com" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
                       <Mail className="h-4 w-4 shrink-0" />
-                      support@easymakaan.com
+                      easymakaan@gmail.com
                     </a>
                   </li>
                   <li>
@@ -416,7 +416,7 @@ export default function ContactPage() {
 
             <p className="mt-8 text-center text-sm text-muted-foreground">
               Still have questions?{" "}
-              <a href="mailto:support@easymakaan.com" className="font-medium text-primary underline-offset-4 hover:underline">
+              <a href="mailto:easymakaan@gmail.com" className="font-medium text-primary underline-offset-4 hover:underline">
                 Email us directly
               </a>
               .
