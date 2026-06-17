@@ -171,6 +171,8 @@ export default function PropertyDetailPage({ id }: { id: string }) {
                   <div className="mt-4">
                     <InquiryForm
                       propertyId={property.id}
+                      propertyTitle={property.title}
+                      propertyCity={property.city}
                       isLoggedIn={isLoggedIn}
                       isRenter={isRenter}
                     />

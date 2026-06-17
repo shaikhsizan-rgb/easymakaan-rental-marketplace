@@ -8,10 +8,14 @@ import { Textarea } from "@/components/ui/textarea"
 
 export function InquiryForm({
   propertyId,
+  propertyTitle,
+  propertyCity,
   isLoggedIn,
   isRenter,
 }: {
   propertyId: string
+  propertyTitle?: string
+  propertyCity?: string
   isLoggedIn: boolean
   isRenter: boolean
 }) {
@@ -67,11 +71,28 @@ export function InquiryForm({
       message: message.trim(),
     })
 
-    setLoading(false)
     if (error) {
+      setLoading(false)
       toast.error("Could not send your inquiry. Please try again.")
       return
     }
+
+    // Fire-and-forget email notification
+    fetch("/api-notify/notify/inquiry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        renterName: user.user_metadata?.full_name ?? null,
+        renterEmail: user.email,
+        renterPhone: user.user_metadata?.phone ?? null,
+        propertyTitle: propertyTitle ?? "Property",
+        propertyCity: propertyCity ?? null,
+        propertyId,
+        message: message.trim(),
+      }),
+    }).catch(() => {})
+
+    setLoading(false)
     setSent(true)
     toast.success("Inquiry sent to the owner")
   }

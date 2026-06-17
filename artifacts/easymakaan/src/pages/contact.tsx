@@ -143,13 +143,27 @@ export default function ContactPage() {
       message: form.message.trim(),
       status: "open",
     })
-    setLoading(false)
 
     if (error) {
+      setLoading(false)
       setErrors({ message: "Could not send your message. Please try again or email us directly." })
       return
     }
 
+    // Fire-and-forget email notification — never block the user if it fails
+    fetch("/api-notify/notify/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: form.name.trim(),
+        email: form.email.trim().toLowerCase(),
+        phone: form.phone.trim() || null,
+        subject: form.subject,
+        message: form.message.trim(),
+      }),
+    }).catch(() => {})
+
+    setLoading(false)
     setLastSubmit(now)
     setSent(true)
   }

@@ -66,6 +66,13 @@ export default defineConfig({
     fs: {
       strict: true,
     },
+    proxy: {
+      "/api-notify": {
+        target: "http://localhost:8080",
+        rewrite: (path) => path.replace(/^\/api-notify/, "/api"),
+        changeOrigin: true,
+      },
+    },
   },
   preview: {
     port,
