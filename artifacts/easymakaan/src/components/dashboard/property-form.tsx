@@ -1,6 +1,6 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useLocation } from "wouter"
-import { ImagePlus, Loader2, X } from "lucide-react"
+import { ImagePlus, Loader2, X, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { createClient } from "@/lib/supabase/client"
 import type { Property } from "@/lib/types"
@@ -17,12 +17,16 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
+type PendingImage = { file: File; preview: string }
+
 export function PropertyForm({ property }: { property?: Property }) {
   const [, navigate] = useLocation()
   const isEdit = !!property
   const [loading, setLoading] = useState(false)
-  const [images, setImages] = useState<string[]>(property?.images ?? [])
-  const [imageUrl, setImageUrl] = useState("")
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const [savedImages, setSavedImages] = useState<string[]>(property?.images ?? [])
+  const [pendingImages, setPendingImages] = useState<PendingImage[]>([])
 
   const [form, setForm] = useState({
     title: property?.title ?? "",
@@ -42,15 +46,52 @@ export function PropertyForm({ property }: { property?: Property }) {
     setForm((f) => ({ ...f, [key]: value }))
   }
 
-  function addImage() {
-    const url = imageUrl.trim()
-    if (!url) return
-    setImages((imgs) => [...imgs, url])
-    setImageUrl("")
+  function handleFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? [])
+    if (!files.length) return
+
+    const newPending: PendingImage[] = files.map((file) => ({
+      file,
+      preview: URL.createObjectURL(file),
+    }))
+    setPendingImages((prev) => [...prev, ...newPending])
+
+    if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
-  function removeImage(idx: number) {
-    setImages((imgs) => imgs.filter((_, i) => i !== idx))
+  function removeSaved(idx: number) {
+    setSavedImages((imgs) => imgs.filter((_, i) => i !== idx))
+  }
+
+  function removePending(idx: number) {
+    setPendingImages((imgs) => {
+      URL.revokeObjectURL(imgs[idx].preview)
+      return imgs.filter((_, i) => i !== idx)
+    })
+  }
+
+  async function uploadPendingImages(userId: string): Promise<string[]> {
+    const supabase = createClient()
+    const urls: string[] = []
+
+    for (const { file } of pendingImages) {
+      const ext = file.name.split(".").pop() ?? "jpg"
+      const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
+
+      const { error } = await supabase!.storage
+        .from("property-images")
+        .upload(path, file, { upsert: false, contentType: file.type })
+
+      if (error) {
+        toast.error(`Could not upload "${file.name}". Skipping.`)
+        continue
+      }
+
+      const { data } = supabase!.storage.from("property-images").getPublicUrl(path)
+      urls.push(data.publicUrl)
+    }
+
+    return urls
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -58,11 +99,20 @@ export function PropertyForm({ property }: { property?: Property }) {
     setLoading(true)
 
     const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase!.auth.getUser()
     if (!user) {
       navigate("/auth/login")
       return
     }
+
+    let uploadedUrls: string[] = []
+    if (pendingImages.length > 0) {
+      uploadedUrls = await uploadPendingImages(user.id)
+    }
+
+    const allImages = [...savedImages, ...uploadedUrls]
 
     const payload = {
       owner_id: user.id,
@@ -77,20 +127,20 @@ export function PropertyForm({ property }: { property?: Property }) {
       area_sqft: form.area_sqft ? Number(form.area_sqft) : null,
       furnishing: form.furnishing,
       status: form.status,
-      images,
+      images: allImages,
     }
 
     if (isEdit) {
-      const { error } = await supabase.from("properties").update(payload).eq("id", property!.id)
+      const { error } = await supabase!.from("properties").update(payload).eq("id", property!.id)
       setLoading(false)
       if (error) {
         toast.error("Could not update the listing")
         return
       }
       toast.success("Listing updated")
-      navigate(`/dashboard/owner`)
+      navigate("/dashboard/owner")
     } else {
-      const { error } = await supabase.from("properties").insert(payload)
+      const { error } = await supabase!.from("properties").insert(payload)
       setLoading(false)
       if (error) {
         toast.error("Could not create the listing")
@@ -100,6 +150,8 @@ export function PropertyForm({ property }: { property?: Property }) {
       navigate("/dashboard/owner")
     }
   }
+
+  const totalImages = savedImages.length + pendingImages.length
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
@@ -238,35 +290,47 @@ export function PropertyForm({ property }: { property?: Property }) {
       <section className="rounded-xl border border-border bg-card p-6">
         <h2 className="font-semibold text-foreground">Photos</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Paste image URLs to showcase the property. The first image becomes the cover photo.
+          Upload photos of your property. The first photo becomes the cover image. You can add up
+          to 10 photos.
         </p>
-        <div className="mt-4 flex gap-2">
-          <Input
-            type="url"
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault()
-                addImage()
-              }
-            }}
-            placeholder="https://example.com/photo.jpg"
-          />
-          <Button type="button" variant="outline" onClick={addImage}>
-            <ImagePlus className="h-4 w-4" />
-            Add
-          </Button>
-        </div>
 
-        {images.length > 0 && (
-          <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
-            {images.map((img, i) => (
-              <div key={i} className="group relative aspect-square overflow-hidden rounded-lg border border-border bg-muted">
-                <img src={img} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={handleFilesSelected}
+        />
+
+        {totalImages < 10 && (
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="mt-4 flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-secondary/30 px-6 py-8 text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+          >
+            <Upload className="h-8 w-8" />
+            <span className="text-sm font-medium">Click to upload photos</span>
+            <span className="text-xs">JPG, PNG, WEBP — up to 10 photos total</span>
+          </button>
+        )}
+
+        {totalImages > 0 && (
+          <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5">
+            {savedImages.map((url, i) => (
+              <div
+                key={`saved-${i}`}
+                className="group relative aspect-square overflow-hidden rounded-lg border border-border bg-muted"
+              >
+                <img src={url} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+                {i === 0 && (
+                  <span className="absolute bottom-1 left-1 rounded bg-foreground/70 px-1.5 py-0.5 text-[10px] font-medium text-background">
+                    Cover
+                  </span>
+                )}
                 <button
                   type="button"
-                  onClick={() => removeImage(i)}
+                  onClick={() => removeSaved(i)}
                   className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-foreground/70 text-background opacity-0 transition-opacity group-hover:opacity-100"
                   aria-label="Remove image"
                 >
@@ -274,7 +338,49 @@ export function PropertyForm({ property }: { property?: Property }) {
                 </button>
               </div>
             ))}
+
+            {pendingImages.map(({ preview }, i) => (
+              <div
+                key={`pending-${i}`}
+                className="group relative aspect-square overflow-hidden rounded-lg border border-primary/30 bg-muted ring-1 ring-primary/20"
+              >
+                <img
+                  src={preview}
+                  alt={`New photo ${i + 1}`}
+                  className="h-full w-full object-cover"
+                />
+                <span className="absolute bottom-1 left-1 rounded bg-primary/80 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                  New
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removePending(i)}
+                  className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-foreground/70 text-background opacity-0 transition-opacity group-hover:opacity-100"
+                  aria-label="Remove image"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+
+            {totalImages < 10 && (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex aspect-square items-center justify-center rounded-lg border-2 border-dashed border-border bg-secondary/30 text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                aria-label="Add more photos"
+              >
+                <ImagePlus className="h-6 w-6" />
+              </button>
+            )}
           </div>
+        )}
+
+        {totalImages > 0 && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            {totalImages} photo{totalImages !== 1 ? "s" : ""} added
+            {pendingImages.length > 0 && ` (${pendingImages.length} will upload on save)`}
+          </p>
         )}
       </section>
 
@@ -302,7 +408,13 @@ export function PropertyForm({ property }: { property?: Property }) {
         </Button>
         <Button type="submit" disabled={loading}>
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-          {isEdit ? "Save changes" : "Publish listing"}
+          {loading
+            ? pendingImages.length > 0
+              ? "Uploading photos..."
+              : "Saving..."
+            : isEdit
+              ? "Save changes"
+              : "Publish listing"}
         </Button>
       </div>
     </form>

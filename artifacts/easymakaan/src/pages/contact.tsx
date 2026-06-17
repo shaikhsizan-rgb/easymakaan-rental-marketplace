@@ -32,15 +32,15 @@ const CONTACT_INFO = [
   {
     icon: Phone,
     label: "Customer Support",
-    value: "+91 98765 43210",
-    href: "tel:+919876543210",
+    value: "+91 94043 70623",
+    href: "tel:+919404370623",
     color: "bg-emerald-100 text-emerald-700",
   },
   {
     icon: MessageCircle,
     label: "WhatsApp Support",
-    value: "+91 98765 43210",
-    href: "https://wa.me/919876543210",
+    value: "+91 94043 70623",
+    href: "https://wa.me/919404370623",
     color: "bg-green-100 text-green-700",
   },
   {
@@ -276,7 +276,7 @@ export default function ContactPage() {
                         type="tel"
                         value={form.phone}
                         onChange={(e) => update("phone", e.target.value)}
-                        placeholder="+91 98765 43210"
+                        placeholder="+91 94043 70623"
                         className={errors.phone ? "border-destructive focus-visible:ring-destructive" : ""}
                       />
                       {errors.phone && <p className="text-xs text-destructive">{errors.phone}</p>}
@@ -353,7 +353,7 @@ export default function ContactPage() {
                     </a>
                   </li>
                   <li>
-                    <a href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
+                    <a href="https://wa.me/919404370623" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
                       <MessageCircle className="h-4 w-4 shrink-0" />
                       Chat on WhatsApp
                     </a>
@@ -367,7 +367,7 @@ export default function ContactPage() {
                   For time-sensitive issues, WhatsApp us or call during business hours for the fastest response.
                 </p>
                 <a
-                  href="https://wa.me/919876543210"
+                  href="https://wa.me/919404370623"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 transition-colors"
