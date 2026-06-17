@@ -31,6 +31,7 @@ router.post("/notify/contact", async (req, res) => {
   }
 
   try {
+    await transporter.verify();
     await transporter.sendMail({
       from: `"EasyMakaan" <${ADMIN_EMAIL}>`,
       to: ADMIN_EMAIL,
