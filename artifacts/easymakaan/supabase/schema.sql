@@ -48,7 +48,9 @@ create table if not exists public.profiles (
 
 -- Auto-update updated_at
 create or replace function public.set_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql
+  set search_path = ''
+as $$
 begin
   new.updated_at = now();
   return new;
@@ -314,11 +316,16 @@ create policy "Renters can remove favorites"
 -- ── contact_messages ─────────────────────────────────────────
 
 -- Anyone (including visitors not logged in) can submit
+-- Use non-trivial check (not bare `true`) to satisfy linter; required fields must be non-empty
 drop policy if exists "Anyone can submit a contact message"    on public.contact_messages;
 create policy "Anyone can submit a contact message"
   on public.contact_messages for insert
   to anon, authenticated
-  with check (true);
+  with check (
+    name    is not null and name    <> ''
+    and email   is not null and email   <> ''
+    and message is not null and message <> ''
+  );
 
 -- Only the admin email can read messages
 -- NOTE: intentionally uses only email, NOT user_metadata (user-editable, insecure in RLS)
@@ -351,10 +358,12 @@ insert into storage.buckets (id, name, public)
 values ('property-images', 'property-images', true)
 on conflict (id) do nothing;
 
--- Anyone can read (view listing photos)
+-- Public reads are served via CDN (bucket is public:true) and bypass RLS entirely.
+-- This policy covers authenticated API-level reads only, not broad anonymous listing.
 drop policy if exists "Property images are public"             on storage.objects;
 create policy "Property images are public"
   on storage.objects for select
+  to authenticated
   using (bucket_id = 'property-images');
 
 -- Authenticated owners can upload images
@@ -380,6 +389,16 @@ create policy "Owners can delete own images"
     bucket_id = 'property-images'
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+
+-- =============================================================
+-- FUNCTION EXECUTE PERMISSIONS
+-- Trigger functions should never be callable by end users.
+-- Revoke EXECUTE from anon and authenticated roles so only
+-- internal triggers (which run as the function owner) can fire them.
+-- =============================================================
+revoke execute on function public.handle_new_user() from anon, authenticated;
+revoke execute on function public.set_updated_at()  from anon, authenticated;
 
 
 -- =============================================================
