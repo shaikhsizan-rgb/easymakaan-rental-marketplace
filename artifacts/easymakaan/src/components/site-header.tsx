@@ -28,14 +28,19 @@ export function SiteHeader() {
     const supabase = createClient()
 
     async function load() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single()
-        setProfile((data as Profile) ?? null)
-      } else {
+      try {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (user) {
+          const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single()
+          setProfile((data as Profile) ?? null)
+        } else {
+          setProfile(null)
+        }
+      } catch {
         setProfile(null)
+      } finally {
+        setLoading(false)
       }
-      setLoading(false)
     }
 
     load()
