@@ -34,6 +34,9 @@ export type Inquiry = {
   renter_id: string
   property_id: string
   message: string
+  status: "pending" | "responded"
+  owner_reply: string | null
+  replied_at: string | null
   created_at: string
 }
 

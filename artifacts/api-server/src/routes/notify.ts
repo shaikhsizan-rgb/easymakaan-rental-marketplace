@@ -126,4 +126,56 @@ router.post("/notify/inquiry", async (req, res) => {
   }
 });
 
+// POST /api/notify/inquiry-reply
+router.post("/notify/inquiry-reply", async (req, res) => {
+  const { renterEmail, renterName, ownerName, propertyTitle, propertyCity, reply } =
+    req.body ?? {};
+
+  if (!renterEmail || !reply || !propertyTitle) {
+    res.status(400).json({ error: "Missing required fields" });
+    return;
+  }
+
+  const transporter = createTransporter();
+  if (!transporter) {
+    res.json({ ok: true, skipped: true });
+    return;
+  }
+
+  try {
+    await transporter.sendMail({
+      from: `"EasyMakaan" <${ADMIN_EMAIL}>`,
+      to: renterEmail,
+      subject: `💬 Reply to your inquiry: ${propertyTitle}`,
+      html: `
+        <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#1a1a1a">
+          <div style="background:#0f766e;padding:24px 32px;border-radius:8px 8px 0 0">
+            <h1 style="color:#fff;margin:0;font-size:20px">Owner replied to your inquiry</h1>
+            <p style="color:#99f6e4;margin:4px 0 0;font-size:14px">Via EasyMakaan</p>
+          </div>
+          <div style="border:1px solid #e5e7eb;border-top:none;padding:32px;border-radius:0 0 8px 8px">
+            <p style="margin:0 0 4px;font-size:14px;color:#6b7280">Hi ${renterName ?? "there"},</p>
+            <p style="margin:0 0 24px;font-size:15px">${ownerName ?? "The owner"} has replied to your inquiry about:</p>
+            <div style="background:#f9fafb;border-radius:8px;padding:16px;margin-bottom:24px">
+              <p style="font-size:16px;font-weight:600;margin:0">${propertyTitle}</p>
+              ${propertyCity ? `<p style="color:#6b7280;font-size:14px;margin:4px 0 0">📍 ${propertyCity}</p>` : ""}
+            </div>
+            <p style="font-weight:600;color:#6b7280;font-size:14px;margin:0 0 8px">Their reply</p>
+            <p style="font-size:15px;line-height:1.7;white-space:pre-wrap;margin:0;background:#f0fdf4;border-left:3px solid #0f766e;padding:16px;border-radius:0 6px 6px 0">${reply}</p>
+            <div style="margin-top:28px;padding:16px;background:#f9fafb;border-radius:6px;font-size:13px;color:#6b7280">
+              To view the property, visit <a href="https://easymakaan.replit.app" style="color:#0f766e">EasyMakaan</a>. Reply to this email if you have further questions.
+            </div>
+          </div>
+        </div>
+      `,
+      replyTo: ADMIN_EMAIL,
+    });
+
+    res.json({ ok: true });
+  } catch (err) {
+    req.log?.error({ err }, "Failed to send inquiry reply email");
+    res.status(500).json({ error: "Failed to send email" });
+  }
+});
+
 export default router;

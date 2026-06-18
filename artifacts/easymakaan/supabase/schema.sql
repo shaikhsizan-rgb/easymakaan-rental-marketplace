@@ -128,6 +128,8 @@ create table if not exists public.inquiries (
   renter_id   uuid           not null references public.profiles (id) on delete cascade,
   message     text           not null,
   status      inquiry_status not null default 'pending',
+  owner_reply text,
+  replied_at  timestamptz,
   created_at  timestamptz    not null default now(),
 
   -- Prevent duplicate inquiries for the same property by the same renter
@@ -278,6 +280,23 @@ create policy "Renters can submit inquiries"
     and exists (
       select 1 from public.profiles
       where id = auth.uid() and role = 'renter'
+    )
+  );
+
+-- Owners can update (reply to) inquiries on their properties
+drop policy if exists "Owners can reply to inquiries on their properties" on public.inquiries;
+create policy "Owners can reply to inquiries on their properties"
+  on public.inquiries for update
+  using (
+    property_id in (
+      select id from public.properties
+      where owner_id = auth.uid()
+    )
+  )
+  with check (
+    property_id in (
+      select id from public.properties
+      where owner_id = auth.uid()
     )
   );
 
