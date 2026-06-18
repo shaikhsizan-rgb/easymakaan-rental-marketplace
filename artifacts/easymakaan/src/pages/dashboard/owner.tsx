@@ -21,6 +21,7 @@ export default function OwnerDashboardPage() {
     async function load() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { navigate("/auth/login"); return }
+      if (user.email === "easymakaan@gmail.com") { navigate("/dashboard/admin"); return }
       if (user.user_metadata?.role !== "owner") { navigate("/dashboard/renter"); return }
 
       const [{ data: propData }, { data: inqData }] = await Promise.all([

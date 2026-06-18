@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react"
 import { Link, useLocation } from "wouter"
-import { Building2, Heart, LayoutDashboard, LogOut, Menu, Plus, User, X } from "lucide-react"
+import { Building2, Heart, LayoutDashboard, LogOut, Menu, Plus, ShieldCheck, User, X } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import type { Profile } from "@/lib/types"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,6 +15,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
+const ADMIN_EMAIL = "easymakaan@gmail.com"
+
 const navLinks = [
   { href: "/properties", label: "Browse" },
 ]
@@ -21,6 +24,8 @@ const navLinks = [
 export function SiteHeader() {
   const [, navigate] = useLocation()
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [userEmail, setUserEmail] = useState<string | null>(null)
+  const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -31,13 +36,25 @@ export function SiteHeader() {
       try {
         const { data: { user } } = await supabase.auth.getUser()
         if (user) {
+          setUserEmail(user.email ?? null)
           const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single()
           setProfile((data as Profile) ?? null)
+
+          if (user.email === ADMIN_EMAIL) {
+            const { count } = await supabase
+              .from("contact_messages")
+              .select("*", { count: "exact", head: true })
+              .eq("status", "open")
+            setUnreadCount(count ?? 0)
+          }
         } else {
           setProfile(null)
+          setUserEmail(null)
+          setUnreadCount(0)
         }
       } catch {
         setProfile(null)
+        setUserEmail(null)
       } finally {
         setLoading(false)
       }
@@ -48,6 +65,8 @@ export function SiteHeader() {
     const { data: sub } = supabase.auth.onAuthStateChange(() => load())
     return () => sub.subscription.unsubscribe()
   }, [])
+
+  const isAdmin = userEmail === ADMIN_EMAIL
 
   async function handleSignOut() {
     const supabase = createClient()
@@ -102,33 +121,62 @@ export function SiteHeader() {
               )}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="rounded-full">
+                  <Button variant="ghost" size="icon" className="relative rounded-full">
                     <Avatar className="h-8 w-8">
                       <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
                         {initials}
                       </AvatarFallback>
                     </Avatar>
+                    {isAdmin && unreadCount > 0 && (
+                      <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
+                        {unreadCount > 9 ? "9+" : unreadCount}
+                      </span>
+                    )}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel className="font-normal">
                     <p className="text-sm font-semibold text-foreground">{profile.full_name}</p>
                     <p className="text-xs text-muted-foreground">{profile.email}</p>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href={dashboardHref} className="flex items-center gap-2 cursor-pointer">
-                      <LayoutDashboard className="h-4 w-4" />
-                      Dashboard
-                    </Link>
-                  </DropdownMenuItem>
-                  {profile.role === "renter" && (
-                    <DropdownMenuItem asChild>
-                      <Link href="/dashboard/renter" className="flex items-center gap-2 cursor-pointer">
-                        <Heart className="h-4 w-4" />
-                        Saved homes
-                      </Link>
-                    </DropdownMenuItem>
+                  {isAdmin ? (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link href="/dashboard/admin" className="flex items-center gap-2 cursor-pointer">
+                          <ShieldCheck className="h-4 w-4 text-primary" />
+                          Admin dashboard
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/dashboard/admin/contact" className="flex items-center gap-2 cursor-pointer">
+                          <LayoutDashboard className="h-4 w-4" />
+                          Contact messages
+                          {unreadCount > 0 && (
+                            <Badge className="ml-auto h-4 min-w-4 justify-center rounded-full px-1 text-[10px]">
+                              {unreadCount}
+                            </Badge>
+                          )}
+                        </Link>
+                      </DropdownMenuItem>
+                    </>
+                  ) : (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link href={dashboardHref} className="flex items-center gap-2 cursor-pointer">
+                          <LayoutDashboard className="h-4 w-4" />
+                          Dashboard
+                        </Link>
+                      </DropdownMenuItem>
+                      {profile.role === "renter" && (
+                        <DropdownMenuItem asChild>
+                          <Link href="/dashboard/renter" className="flex items-center gap-2 cursor-pointer">
+                            <Heart className="h-4 w-4" />
+                            Saved homes
+                          </Link>
+                        </DropdownMenuItem>
+                      )}
+                    </>
                   )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem

@@ -18,7 +18,8 @@ import EditListingPage from "@/pages/dashboard/owner-edit";
 import OwnerInquiriesPage from "@/pages/dashboard/owner-inquiries";
 import RenterDashboardPage from "@/pages/dashboard/renter";
 import ContactPage from "@/pages/contact";
-import AdminContactPage from "@/pages/dashboard/admin-contact";
+import AdminContactPage from "@/pages/dashboard/admin-contact"
+import AdminDashboardPage from "@/pages/dashboard/admin";
 import PrivacyPage from "@/pages/privacy";
 import TermsPage from "@/pages/terms";
 
@@ -83,6 +84,7 @@ function Router() {
       <Route path="/contact" component={ContactPage} />
       <Route path="/privacy" component={PrivacyPage} />
       <Route path="/terms" component={TermsPage} />
+      <Route path="/dashboard/admin" component={AdminDashboardPage} />
       <Route path="/dashboard/admin/contact" component={AdminContactPage} />
       <Route component={NotFound} />
     </Switch>
