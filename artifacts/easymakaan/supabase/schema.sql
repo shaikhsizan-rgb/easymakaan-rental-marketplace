@@ -321,34 +321,26 @@ create policy "Anyone can submit a contact message"
   with check (true);
 
 -- Only the admin email can read messages
+-- NOTE: intentionally uses only email, NOT user_metadata (user-editable, insecure in RLS)
 drop policy if exists "Admin can view messages"                on public.contact_messages;
 create policy "Admin can view messages"
   on public.contact_messages for select
   to authenticated
-  using (
-    auth.jwt() ->> 'email' = 'easymakaan@gmail.com'
-    or (auth.jwt() -> 'user_metadata' ->> 'role') = 'admin'
-  );
+  using (auth.jwt() ->> 'email' = 'easymakaan@gmail.com');
 
 -- Only admin can mark resolved / update
 drop policy if exists "Admin can update messages"              on public.contact_messages;
 create policy "Admin can update messages"
   on public.contact_messages for update
   to authenticated
-  using (
-    auth.jwt() ->> 'email' = 'easymakaan@gmail.com'
-    or (auth.jwt() -> 'user_metadata' ->> 'role') = 'admin'
-  );
+  using (auth.jwt() ->> 'email' = 'easymakaan@gmail.com');
 
 -- Only admin can delete messages
 drop policy if exists "Admin can delete messages"              on public.contact_messages;
 create policy "Admin can delete messages"
   on public.contact_messages for delete
   to authenticated
-  using (
-    auth.jwt() ->> 'email' = 'easymakaan@gmail.com'
-    or (auth.jwt() -> 'user_metadata' ->> 'role') = 'admin'
-  );
+  using (auth.jwt() ->> 'email' = 'easymakaan@gmail.com');
 
 
 -- =============================================================
