@@ -22,10 +22,10 @@ export default function AuthErrorPage() {
           Something went wrong
         </h1>
         <p className="mt-2 text-pretty leading-relaxed text-muted-foreground">
-          We couldn't complete that request. The link may have expired or already been used.
+          We couldn't complete that request. The code may have expired or already been used. Please try signing in again.
         </p>
         <Button asChild className="mt-6 w-full">
-          <Link href="/auth/login">Back to login</Link>
+          <Link href="/auth/login">Back to sign in</Link>
         </Button>
       </div>
     </main>

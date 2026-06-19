@@ -10,6 +10,7 @@ import LoginPage from "@/pages/auth/login";
 import SignUpPage from "@/pages/auth/sign-up";
 import SignUpSuccessPage from "@/pages/auth/sign-up-success";
 import AuthErrorPage from "@/pages/auth/error";
+import ForgotPasswordPage from "@/pages/auth/forgot-password";
 import PropertiesPage from "@/pages/properties/listing";
 import PropertyDetailPage from "@/pages/properties/detail";
 import OwnerDashboardPage from "@/pages/dashboard/owner";
@@ -69,6 +70,7 @@ function Router() {
       <Route path="/auth/login" component={LoginPage} />
       <Route path="/auth/sign-up" component={SignUpPage} />
       <Route path="/auth/sign-up-success" component={SignUpSuccessPage} />
+      <Route path="/auth/forgot-password" component={ForgotPasswordPage} />
       <Route path="/auth/error" component={AuthErrorPage} />
       <Route path="/properties" component={PropertiesPage} />
       <Route path="/properties/:id">

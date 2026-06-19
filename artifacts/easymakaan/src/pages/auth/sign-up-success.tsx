@@ -1,5 +1,5 @@
 import { Link } from "wouter"
-import { Building2, MailCheck } from "lucide-react"
+import { Building2, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export default function SignUpSuccessPage() {
@@ -16,15 +16,14 @@ export default function SignUpSuccessPage() {
 
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <MailCheck className="h-7 w-7" />
+          <CheckCircle2 className="h-7 w-7" />
         </span>
-        <h1 className="mt-5 text-2xl font-bold tracking-tight text-foreground">Check your email</h1>
+        <h1 className="mt-5 text-2xl font-bold tracking-tight text-foreground">Account created!</h1>
         <p className="mt-2 text-pretty leading-relaxed text-muted-foreground">
-          We've sent you a confirmation link. Please verify your email address to activate your
-          account, then log in.
+          Your account has been verified and is ready to use. Sign in to get started.
         </p>
         <Button asChild className="mt-6 w-full">
-          <Link href="/auth/login">Back to login</Link>
+          <Link href="/auth/login">Sign in</Link>
         </Button>
       </div>
     </main>
