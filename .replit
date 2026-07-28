@@ -34,8 +34,6 @@ externalPort = 3000
 [userenv]
 
 [userenv.shared]
-VITE_SUPABASE_URL = "https://xgbydueqejelhyorbxtg.supabase.co/rest/v1/"
-VITE_SUPABASE_ANON_KEY = "sb_publishable_nSeZwXkpZi099bXqAjcGYw_Lx8SNHYA"
 
 [userenv.development]
 
