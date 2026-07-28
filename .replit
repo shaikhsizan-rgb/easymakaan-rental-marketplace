@@ -34,8 +34,8 @@ externalPort = 3000
 [userenv]
 
 [userenv.shared]
-VITE_SUPABASE_URL = "postgresql://postgres:btwshgxkjlymdlmk@db.xgbydueqejelhyorbxtg.supabase.co:5432/postgres"
-VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhnYnlkdWVxZWplbGh5b3JieHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3NzE0NDYsImV4cCI6MjA5NTM0NzQ0Nn0.J5qMzyjQ2tZPB186IySfZdMGWkpnbXVMvTDInCMCidE"
+VITE_SUPABASE_URL = "https://xgbydueqejelhyorbxtg.supabase.co/rest/v1/"
+VITE_SUPABASE_ANON_KEY = "sb_publishable_nSeZwXkpZi099bXqAjcGYw_Lx8SNHYA"
 
 [userenv.development]
 
